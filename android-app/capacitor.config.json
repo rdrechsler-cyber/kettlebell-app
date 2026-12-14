@@ -1,0 +1,12 @@
+{
+  "appId": "de.gunny.kettlebell",
+  "appName": "Kettlebell",
+  "webDir": "www",
+  "server": {
+    "url": "https://rdrechsler-cyber.github.io/kettlebell-app/",
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#1b1b1b"
+  }
+}
