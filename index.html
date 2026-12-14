@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1b1b1b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Kettlebell Training</title>
+<meta name="claude:search" content="Persönliche Kettlebell-Trainings-App mit Einstiegs-Test, der die Stufe Anfänger, Fortgeschritten oder Profi und passende Kettlebell-Gewichte ermittelt. Zwei Ganzkörper-Einheiten mit animierten Strichfiguren, die jede Übung vormachen, Video-Links, Pausen-Timer und eingebautem Trainings-Beat. Erledigte Sätze werden gespeichert und im Verlauf angezeigt. Ähnlich einem Workout-Logger.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2efe9,#121212);--card:light-dark(#fff,#1e1e1e);--ink:light-dark(#151515,#f1ede6);--mute:light-dark(#5d5a55,#a7a29a);--line:light-dark(#dcd6cc,#333);--iron:#1b1b1b;--red:#e8251a;--chalk:#ece6da;--ok:light-dark(#1d7a3a,#5fd07f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:140px}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font-weight:600}
+button:focus-visible,input:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.pri{background:var(--red);border-color:var(--red);color:#fff}
+header{background:var(--iron);color:var(--chalk);padding:22px 16px 0}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:0}
+header h1{font-size:clamp(34px,7vw,52px);text-transform:none}
+header p{margin:6px 0 0;color:#bdb6aa}
+header svg{width:clamp(80px,18vw,130px);height:auto}
+nav{display:flex;gap:4px;margin-top:18px;overflow-x:auto}
+nav a{flex:none;padding:12px 16px;text-decoration:none;color:#bdb6aa;font-weight:600;border-bottom:4px solid transparent}
+nav a[aria-current]{color:#fff;border-color:var(--red)}
+main{padding-top:20px}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.pick button{min-height:64px;text-align:left;display:grid;line-height:1.2;padding:10px 14px}
+.pick button small{font-weight:400;color:var(--mute)}
+.pick button[aria-pressed=true]{background:var(--iron);color:var(--chalk);border-color:var(--iron)}
+.pick button[aria-pressed=true] small{color:#bdb6aa}
+.tip{background:var(--card);border-left:4px solid var(--red);padding:10px 14px;border-radius:6px;margin:0 0 16px;font-size:15px}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.ex h3{font-size:26px}
+.meta{color:var(--mute);font-size:15px;margin:2px 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.kg{display:flex;align-items:center;gap:6px}
+.kg button{width:44px;padding:0;font-size:20px}
+.kg input{width:64px;text-align:center;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.kg span{font-weight:600}
+.vid{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:10px;background:var(--iron);color:var(--chalk);text-decoration:none;font-weight:600}
+:root[data-theme=dark] .vid,.dk .vid{background:#333}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .vid{background:#333}}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+details ul{margin:6px 0 0;padding-left:20px}
+.sets{display:grid;gap:8px;margin-top:12px}
+.set{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.set label{color:var(--mute);font-size:14px}
+.set input[type=number]{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink)}
+.set .done{width:52px;padding:0;font-size:20px}
+.set .done[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.set .tm{padding:0 10px}
+.last{font-size:14px;color:var(--mute);margin-top:8px}
+.last b{color:var(--ink)}
+textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--ink)}
+.save{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 24px}
+.save .pri{flex:1;min-height:54px;font-size:18px}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--iron);color:var(--chalk);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;justify-content:center;z-index:5}
+#clock{font:700 30px/1 "Barlow Condensed",sans-serif;min-width:3.2em;text-align:center}
+#bar button{background:#333;border-color:#444;color:var(--chalk)}
+#bar .lbl{font-size:14px;color:#bdb6aa}
+#clock.run{color:var(--red)}
+.hist{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.hist h3{font-size:22px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hist ul{margin:8px 0;padding-left:18px;font-size:15px}
+.hist .note{font-style:italic;color:var(--mute);font-size:15px}
+.bars{display:grid;gap:6px;margin:8px 0 22px}
+.br{display:grid;grid-template-columns:5.5em minmax(0,1fr) 5em;gap:8px;align-items:center;font-size:14px}
+.br div{height:18px;background:var(--red);border-radius:4px}
+.br.b div{background:light-dark(#1b1b1b,#cfc8bb)}
+.br span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+h2{font-size:32px;margin:4px 0 12px}
+.small{font-size:14px;color:var(--mute)}
+#status{font-size:13px;color:#bdb6aa;margin-top:4px}
+.msg{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ok);color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;z-index:9;display:none}
+@media(prefers-reduced-motion:no-preference){.ex{transition:border-color .2s}}
+.ex.fin{border-color:var(--ok)}
+.exg{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:12px;align-items:center;margin:4px 0 12px}
+.fig{width:100%;height:auto;background:var(--bg);border-radius:12px}
+.fig polyline{fill:none;stroke:var(--ink);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.fig .hd{fill:var(--ink)}.fig .kb{fill:var(--red)}.fig .gr{stroke:var(--line);stroke-width:3}
+ .yt iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin-top:10px;background:#000}
+.yt a{display:inline-block;margin-top:4px}
+.vid{border:0;cursor:pointer;font-size:16px}
+.cue{margin:0;padding-left:18px;font-size:15px}
+fieldset.q{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px 14px;margin:0 0 12px}
+fieldset.q legend{font-weight:600;padding:0 4px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.opts button[aria-pressed=true],#mus[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 0 14px}
+.lv span{padding:10px;text-align:center;background:var(--card);border:1px solid var(--line);font-weight:600;border-radius:8px}
+.lv .on{background:var(--red);border-color:var(--red);color:#fff}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:10px}
+th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left}
+th.on,td.on{background:color-mix(in srgb,var(--red) 18%,transparent);font-weight:700}
+#bar{flex-wrap:wrap}
+.mfl{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid #444;border-radius:10px;background:#333;cursor:pointer;font-weight:600}
+.mfl input{position:absolute;width:1px;height:1px;opacity:0}
+.mfl:focus-within{outline:3px solid var(--red)}
+@media(max-width:420px){#bar{gap:6px;padding-inline:8px}#bar button,.mfl{padding:0 9px}.exg{grid-template-columns:minmax(0,130px) minmax(0,1fr)}}
+pre,.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div>
+   <h1>Kettlebell Training</h1>
+   <p>Ganzkörper. Zwei Einheiten im Wechsel. Nur für dich.</p>
+   <div id="status">Speicher wird verbunden …</div>
+  </div>
+  <svg viewBox="0 0 120 130" aria-hidden="true"><path d="M34 52 C22 10 98 10 86 52" fill="none" stroke="#ece6da" stroke-width="13" stroke-linecap="round"/><ellipse cx="60" cy="86" rx="44" ry="40" fill="#ece6da"/><ellipse cx="60" cy="88" rx="30" ry="26" fill="#1b1b1b" opacity=".12"/><text x="60" y="97" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="28" fill="#e8251a" id="kgtxt">16</text></svg>
+ </div>
+ <div class="wrap" style="display:block;padding:0"><nav>
+  <a href="#training">Training</a><a href="#verlauf">Verlauf</a><a href="#uebungen">Übungen</a><a href="#profil">Profil</a>
+ </nav></div>
+</header>
+<main class="wrap" id="main"></main>
+<div id="bar"><button id="mus" aria-pressed="false">♫ Musik</button><label class="mfl" title="Eigene Musik-Datei wählen">Eigene<input type="file" id="mfile" accept="audio/*"></label><span class="lbl">Pause</span><span id="clock">1:30</span><button id="b60">60 s</button><button id="b90">90 s</button><button id="bstop">Stopp</button></div>
+<div class="msg" id="msg"></div>
+<script>
+{
+const EX={
+ swing:{yt:["HlMCVnPoG9k", "W6Uc0SMMtdQ"],n:"Kettlebell Swing",t:"r",s:5,v:15,kg:16,side:0,q:"kettlebell swing richtige ausführung",c:["Hüfte nach hinten schieben, nicht in die Knie gehen","Rücken gerade, Blick nach vorn","Kraft kommt aus der Hüfte, Arme sind nur Seile","Oben: Po fest anspannen, Glocke auf Brusthöhe"]},
+ goblet:{yt:["VvW_UVxk7Mg", "JZwhYm_7wQc"],n:"Goblet Squat",t:"r",s:3,v:10,kg:16,side:0,q:"kettlebell goblet squat technik",c:["Glocke an den Hörnern vor der Brust halten","Füße schulterbreit, Zehen leicht nach außen","Tief runter, Knie folgen den Zehen","Brust bleibt oben, Fersen am Boden"]},
+ row:{yt:["j3Xna--mmyQ"],n:"Rudern einarmig",t:"r",s:3,v:10,kg:16,side:1,q:"kettlebell single arm row technik",c:["Oberkörper nach vorn, Rücken gerade","Ellbogen eng zum Körper Richtung Hüfte ziehen","Schulterblatt nach hinten ziehen","Langsam ablassen"]},
+ halo:{yt:["2t2RpVXwS8g"],n:"Halo",t:"r",s:2,v:8,kg:8,side:2,q:"kettlebell halo exercise technik",c:["Glocke kopfüber an den Hörnern halten","Eng um den Kopf kreisen","Bauch und Po fest, Hüfte bleibt ruhig","Je Satz 8 Runden in jede Richtung"]},
+ plank:{yt:["wTinzKzL5Ls"],n:"Plank mit Durchziehen",t:"t",s:3,v:30,kg:8,side:0,q:"kettlebell plank pull through",c:["Liegestütz-Position, Körper wie ein Brett","Glocke unter dem Körper von Seite zu Seite ziehen","Hüfte nicht kippen lassen","Ruhig weiter atmen"]},
+ dl:{yt:["jdSqCs3WUuE"],n:"Kreuzheben",t:"r",s:3,v:10,kg:16,side:0,q:"kettlebell deadlift richtige ausführung",c:["Glocke zwischen den Füßen","Hüfte nach hinten, Rücken gerade","Glocke nah am Körper hochheben","Oben aufrecht stehen, nicht nach hinten lehnen"]},
+ press:{yt:["l7ol0y3d5Js", "IsIRtEX-F8k"],n:"Clean & Press",t:"r",s:3,v:6,kg:12,side:1,q:"kettlebell clean and press technik",c:["Glocke mit Schwung aus der Hüfte zur Schulter holen (Clean)","Glocke liegt auf dem Unterarm, nicht ans Handgelenk knallen","Bauch fest, über Kopf drücken bis Arm gestreckt","Kontrolliert zurück zur Schulter"]},
+ lunge:{yt:["3O_Mj4DavJU"],n:"Ausfallschritt rückwärts",t:"r",s:3,v:8,kg:12,side:1,q:"kettlebell reverse lunge technik",c:["Glocke vor der Brust (Goblet) halten","Großer Schritt nach hinten","Hinteres Knie fast bis zum Boden","Aus der vorderen Ferse hochdrücken"]},
+ floor:{yt:["J41iV0J6M-w"],n:"Bodendrücken",t:"r",s:3,v:10,kg:12,side:1,q:"kettlebell floor press technik",c:["Auf dem Rücken liegen, Knie angewinkelt","Oberarm im Winkel von ca. 45° zum Körper","Gerade nach oben drücken","Ellbogen kurz am Boden ablegen"]},
+ carry:{yt:["lkOTG1cVVno"],n:"Koffertragen",t:"t",s:3,v:30,kg:16,side:1,q:"kettlebell suitcase carry",c:["Glocke seitlich wie einen Koffer tragen","Aufrecht gehen, nicht zur Seite kippen","Schultern gerade, Bauch fest","Ruhige, kleine Schritte"]},
+ tgu:{yt:["qb3wvYUWX0M", "MHdbgpAxzco"],n:"Türkisches Aufstehen",t:"r",s:3,v:2,kg:8,side:1,q:"turkish get up kettlebell schritt für schritt",c:["Erst ohne oder mit sehr leichter Glocke lernen","Arm mit Glocke immer senkrecht, Blick zur Glocke","Langsam, Schritt für Schritt","Genauso langsam wieder ablegen"]}
+};
+const PLANS={
+ A:{n:"Training A",d:"Swing · Squat · Rudern · Halo · Plank",ex:["swing","goblet","row","halo","plank"]},
+ B:{n:"Training B",d:"Kreuzheben · Press · Ausfallschritt · Drücken · Tragen",ex:["dl","press","lunge","floor","carry","tgu"]}
+};
+const SIDE=["","je Seite","je Richtung"];
+const EMBED=/github\.io$/.test(location.hostname)||location.protocol==="file:";
+function vids(id){const x=EX[id],y=x.yt||[];
+ return `<div class="row">${y.map((v,i)=>EMBED?`<button class="vid" data-yt="${v}">▶ ${i?"Zweites Video":"Video ansehen"}</button>`:`<a class="vid" href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener">▶ ${i?"Zweites Video":"Video ansehen"}</a>`).join("")}</div><div class="yt"></div>`}
+const GRP={swing:"h",goblet:"h",dl:"h",carry:"h",row:"m",press:"m",lunge:"m",floor:"m",halo:"l",plank:"l",tgu:"l"};
+const GN={h:"Swing, Kreuzheben, Squat, Tragen",m:"Rudern, Press, Ausfallschritt, Drücken",l:"Halo, Plank, Türkisches Aufstehen"};
+const REC={m:{h:[16,24,32],m:[12,16,24],l:[8,12,16]},w:{h:[12,16,24],m:[8,12,16],l:[6,8,12]}};
+const LV=["Anfänger","Fortgeschritten","Profi"];
+const BELLS=[4,6,8,10,12,14,16,18,20,22,24,28,32,36,40];
+const lvl=()=>store.profile?store.profile.level:0;
+const recKg=id=>{const p=store.profile||{};let kg=REC[p.sex==="w"?"w":"m"][GRP[id]][lvl()];const b=(p.bells||[]).map(Number).sort((a,b)=>a-b);
+ if(b.length){const lo=b.filter(x=>x<=kg);kg=lo.length?lo[lo.length-1]:b[0]}return kg};
+const setsOf=id=>Math.max(2,EX[id].s+lvl()-1);
+/* animated figures: [Hx,Hy,Nx,Ny,Ex,Ey,Wx,Wy,Px,Py,Kx,Ky,Fx,Fy,K2x,K2y,F2x,F2y,Bx,By] */
+const ST=[100,40,100,58,100,85,100,110,100,110,100,150,100,190];
+const stand=(arm,bell,legs)=>[...ST.slice(0,4),...arm,...ST.slice(8),...(legs||[100,150,100,190]),...bell];
+const FIG={
+ swing:[[130,68,118,80,112,104,98,125,80,112,98,148,100,190,98,148,100,190,92,137],stand([125,62,150,64],[162,64])],
+ goblet:[stand([114,82,110,68],[118,72]),[104,77,98,95,114,118,112,104,80,145,118,145,100,190,118,145,100,190,120,108]],
+ dl:[[130,78,118,90,116,118,114,145,78,118,102,152,100,190,102,152,100,190,114,160],stand([100,85,100,112],[100,126])],
+ row:[[144,82,130,90,130,118,130,145,80,112,98,150,100,190,98,150,100,190,130,159],[144,82,130,90,110,92,124,112,80,112,98,150,100,190,98,150,100,190,124,126]],
+ press:[stand([112,80,108,62],[114,56]),stand([110,32,114,8],[116,-4])],
+ lunge:[stand([114,82,110,68],[118,72]),[100,70,100,88,114,110,110,96,100,140,124,148,124,190,84,182,62,190,118,100]],
+ floor:[[40,176,58,180,74,188,72,160,110,180,140,150,160,190,140,150,160,190,72,148],[40,176,58,180,58,146,58,112,110,180,140,150,160,190,140,150,160,190,58,100]],
+ halo:[stand([84,52,84,34],[78,28]),stand([96,38,100,18],[100,10]),stand([116,52,116,34],[122,28]),stand([104,70,100,62],[100,56])],
+ plank:[[162,150,146,158,146,172,146,188,96,166,66,176,36,186,66,176,36,186,132,183],[162,150,146,158,132,176,116,186,96,166,66,176,36,186,66,176,36,186,104,183]],
+ carry:[stand([100,85,100,112],[100,126],[108,150,112,190]),stand([100,85,100,112],[100,126],[92,150,88,190])],
+ tgu:[[40,175,55,178,55,150,55,120,105,180,135,155,150,190,135,182,165,186,55,108],[80,120,86,135,88,105,90,75,105,182,135,155,150,190,135,182,165,186,90,63],[100,90,100,105,110,72,114,40,100,150,125,150,125,190,85,188,65,190,116,28],[100,40,100,58,110,32,114,8,100,110,100,150,100,190,100,150,100,190,116,-4]]
+};
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function fig(id){
+ let fr=FIG[id];if(!fr)return"";fr=fr.length===2?[fr[0],fr[1],fr[0]]:[...fr,...fr.slice(0,-1).reverse()];
+ const P=(f,ix)=>ix.map(i=>f[i]+","+f[i+1]).join(" ");
+ const dur=(RM?3:1)*(fr.length-1)*(id==="tgu"?1.4:0.9)+"s";
+ const an=(attr,fn)=>`<animate attributeName="${attr}" dur="${dur}" repeatCount="indefinite" calcMode="spline" keySplines="${fr.slice(1).map(()=>".45 0 .55 1").join(";")}" values="${fr.map(fn).join(";")}"/>`;
+ const pl=ix=>`<polyline points="${P(fr[0],ix)}">${an("points",f=>P(f,ix))}</polyline>`;
+ const c=(i,r,cls)=>`<circle class="${cls}" r="${r}" cx="${fr[0][i]}" cy="${fr[0][i+1]}">${an("cx",f=>f[i])}${an("cy",f=>f[i+1])}</circle>`;
+ return `<svg class="fig" viewBox="20 -20 170 215" role="img" aria-label="Animierte Figur zeigt ${EX[id].n}"><line x1="0" y1="191" x2="200" y2="191" class="gr"/>${pl([8,14,16])}${pl([8,10,12])}${pl([2,8])}${pl([2,4,6])}${c(0,11,"hd")}${c(18,8,"kb")}</svg>`;
+}
+
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS="kb_v1";
+let store={sessions:[],weights:{},profile:null};
+try{const x=JSON.parse(localStorage.getItem(LS));if(x)store=Object.assign(store,x)}catch(e){}
+let db=null,col=null;
+const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}};
+const st=document.getElementById("status");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const fmtD=s=>{const [y,m,d]=s.split("-");return d+"."+m+"."+y};
+const kgOf=id=>store.weights[id]??recKg(id);
+const sorted=()=>store.sessions.slice().sort((a,b)=>(b.date+b.ts).localeCompare(a.date+a.ts));
+const nextPlan=()=>{const l=sorted()[0];return l&&l.plan==="A"?"B":"A"};
+let plan=nextPlan(),draft=null;
+
+function newDraft(){
+ draft={plan,date:today(),note:"",ex:PLANS[plan].ex.map(id=>({id,kg:kgOf(id),sets:Array.from({length:setsOf(id)},()=>({v:EX[id].v,ok:false}))}))};
+}
+function lastFor(id){for(const s of sorted()){const e=s.ex.find(x=>x.id===id);if(e)return{s,e}}return null}
+function setsTxt(e){const u=EX[e.id].t==="t"?" s":"";return e.sets.filter(x=>x.ok).map(x=>x.v+u).join(" / ")||"–"}
+
+function vTraining(){
+ if(!draft||draft.plan!==plan)newDraft();
+ const p=PLANS[plan];
+ return `<div class="pick">${Object.keys(PLANS).map(k=>`<button data-plan="${k}" aria-pressed="${k===plan}"><span>${PLANS[k].n}${k===nextPlan()?" · heute dran":""}</span><small>${PLANS[k].d}</small></button>`).join("")}</div>
+ <p class="tip"><b>Erst aufwärmen:</b> 5 Minuten lockern (Hampelmann, Hüftkreisen, ein paar leichte Swings). Pause zwischen den Sätzen 60–90 Sekunden. Technik geht immer vor Gewicht.</p>
+ ${draft.ex.map((e,i)=>{const x=EX[e.id],L=lastFor(e.id),done=e.sets.every(s=>s.ok);
+  return `<section class="ex${done?" fin":""}" id="ex${i}">
+  <h3>${x.n}</h3>
+  <div class="meta">${e.sets.length} Sätze × ${x.v}${x.t==="t"?" Sekunden":" Wiederholungen"} ${SIDE[x.side]}</div>
+  <div class="exg">${fig(e.id)}<ul class="cue">${x.c.slice(0,2).map(c=>`<li>${c}</li>`).join("")}</ul></div>
+  <div class="row"><div class="kg"><button data-kg="${i}" data-d="-2" aria-label="2 kg weniger">−</button><input type="number" inputmode="decimal" data-kgi="${i}" value="${e.kg}" aria-label="Gewicht in kg"><button data-kg="${i}" data-d="2" aria-label="2 kg mehr">+</button><span>kg</span></div>
+</div>${vids(e.id)}
+  <details><summary>Technik-Tipps</summary><ul>${x.c.map(c=>`<li>${c}</li>`).join("")}</ul></details>
+  <div class="sets">${e.sets.map((s,j)=>`<div class="set"><label for="s${i}_${j}">Satz ${j+1}</label><input id="s${i}_${j}" type="number" inputmode="numeric" data-sv="${i}_${j}" value="${s.v}" aria-label="${x.t==="t"?"Sekunden":"Wiederholungen"}">${x.t==="t"?`<button class="tm" data-tm="${s.v}">⏱ ${s.v}s</button>`:"<span></span>"}<button class="done" data-ok="${i}_${j}" aria-pressed="${s.ok}" aria-label="Satz geschafft">✓</button></div>`).join("")}</div>
+  <div class="last">${L?`Letztes Mal (${fmtD(L.s.date)}): <b>${esc(L.e.kg)} kg</b> · ${esc(setsTxt(L.e))}${hint(L.e)}`:"Noch kein Eintrag. Starte lieber leichter."}</div>
+  </section>`}).join("")}
+ <label for="note"><b>Notiz</b> <span class="small">(wie ging es dir? Schmerzen? Energie?)</span></label>
+ <textarea id="note">${esc(draft.note)}</textarea>
+ <label class="small">Datum <input type="date" id="dt" value="${draft.date}" style="min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 8px;background:var(--card);color:var(--ink)"></label>
+ <div class="save"><button class="pri" id="save">Training speichern</button><button id="reset">Neu anfangen</button></div>`;
+}
+function hint(e){const x=EX[e.id];return e.sets.length&&e.sets.every(s=>s.ok&&+s.v>=x.v)?" · <b style='color:var(--ok)'>Alles geschafft: nächstes Mal mehr Wdh. oder schwerer</b>":""}
+
+function vVerlauf(){
+ const S=sorted();
+ if(!S.length)return `<h2>Verlauf</h2><p>Noch keine Trainings gespeichert. Nach deinem ersten Training siehst du hier alles.</p>`;
+ const vol=s=>s.ex.reduce((a,e)=>a+(EX[e.id]?.t==="r"?e.sets.filter(x=>x.ok).reduce((b,x)=>b+(+x.v||0),0)*(+e.kg||0)*(EX[e.id].side===1?2:1):0),0);
+ const last=S.slice(0,10).reverse(),mx=Math.max(1,...last.map(vol));
+ return `<h2>Verlauf</h2>
+ <p class="small">Bewegtes Gewicht pro Training (kg × Wiederholungen), die letzten 10 Trainings. Rot = A, dunkel = B.</p>
+ <div class="bars">${last.map(s=>{const v=vol(s);return `<div class="br${s.plan==="B"?" b":""}"><span>${fmtD(s.date).slice(0,6)} ${s.plan}</span><div style="width:${Math.max(2,v/mx*100)}%"></div><span>${v.toLocaleString("de-DE")} kg</span></div>`}).join("")}</div>
+ <p><b>${S.length}</b> Trainings gespeichert.</p>
+ ${S.map(s=>`<div class="hist"><h3><span>${fmtD(s.date)} · ${esc(PLANS[s.plan]?.n||s.plan)}</span><button data-del="${esc(s.id)}">Löschen</button></h3><ul>${s.ex.map(e=>`<li>${esc(EX[e.id]?.n||e.id)}: ${esc(e.kg)} kg · ${esc(setsTxt(e))}</li>`).join("")}</ul>${s.note?`<div class="note">${esc(s.note)}</div>`:""}</div>`).join("")}`;
+}
+function vUebungen(){
+ return `<h2>Alle Übungen</h2><p class="small">Die Figuren zeigen den Bewegungsablauf. Die Videos sind Erklärvideos von YouTube, meist auf Deutsch.</p>
+ ${Object.entries(EX).map(([id,x])=>`<section class="ex"><h3>${x.n}</h3><div class="meta">${setsOf(id)} × ${x.v}${x.t==="t"?" s":""} ${SIDE[x.side]} · dein Gewicht: ${kgOf(id)} kg</div>${vids(id)}<div class="exg">${fig(id)}<ul class="cue">${x.c.map(c=>`<li>${c}</li>`).join("")}</ul></div></section>`).join("")}`;
+}
+const QS=[
+ {k:"sex",q:"Geschlecht (für die Gewichts-Empfehlung)",o:[["m","Mann"],["w","Frau"]]},
+ {k:"exp",q:"Wie lange trainierst du schon mit Kettlebells?",o:[[0,"Noch nie"],[1,"Unter 6 Monate"],[2,"6 Monate bis 2 Jahre"],[3,"Über 2 Jahre"]]},
+ {k:"fit",q:"Wie oft machst du sonst Sport?",o:[[0,"Kaum"],[1,"1× pro Woche"],[2,"2–3× pro Woche"],[3,"4× oder öfter"]]},
+ {k:"push",q:"Wie viele saubere Liegestütze schaffst du am Stück? (Jetzt testen!)",o:[[0,"0–5"],[1,"6–15"],[2,"16–30"],[3,"Über 30"]]},
+ {k:"plank",q:"Wie lange hältst du den Unterarmstütz (Plank)? (Jetzt testen!)",o:[[0,"Unter 30 s"],[1,"30–60 s"],[2,"1–2 Minuten"],[3,"Über 2 Minuten"]]},
+ {k:"squat",q:"Wie viele tiefe Kniebeugen ohne Gewicht schaffst du in 1 Minute?",o:[[0,"Unter 20"],[1,"20–35"],[2,"36–50"],[3,"Über 50"]]},
+ {k:"pain",q:"Hast du Schmerzen oder Verletzungen (z. B. Rücken, Knie, Schulter)?",o:[[0,"Nein"],[1,"Ja"]]},
+ {k:"days",q:"An wie vielen Tagen pro Woche willst du trainieren?",o:[[2,"2 Tage"],[3,"3 Tage"],[4,"4 Tage"]]}
+];
+let ans={};
+function vTest(){
+ const p=store.profile||{};ans=Object.assign({sex:p.sex,days:p.days,bells:p.bells||[]},ans);
+ return `<h2>${p.level==null?"Willkommen! Wo stehst du gerade?":"Test wiederholen"}</h2>
+ <p class="tip">Beantworte die Fragen ehrlich. Bei Liegestütz und Plank am besten kurz selbst testen. Danach bekommst du deine Stufe und passende Gewichte.</p>
+ ${QS.map(x=>`<fieldset class="q"><legend>${x.q}</legend><div class="opts">${x.o.map(([v,t])=>`<button type="button" data-q="${x.k}" data-v="${v}" aria-pressed="${String(ans[x.k])===String(v)}">${t}</button>`).join("")}</div></fieldset>`).join("")}
+ <fieldset class="q"><legend>Welche Kettlebells hast du? (alle antippen)</legend><div class="opts">${BELLS.map(b=>`<button type="button" data-bell="${b}" aria-pressed="${ans.bells.includes(b)}">${b} kg</button>`).join("")}</div></fieldset>
+ <div class="save"><button class="pri" id="tdone">Auswerten</button></div>`;
+}
+function evalTest(){
+ const miss=QS.filter(x=>ans[x.k]==null);if(miss.length){toast("Bitte noch beantworten: "+miss.length+" Frage(n)");return}
+ const sc=(+ans.exp*2+ +ans.fit+ +ans.push+ +ans.plank+ +ans.squat)/6;
+ let level=sc<1.2?0:sc<2.2?1:2;if(+ans.exp===0)level=0;if(+ans.exp===1&&level>1)level=1;
+ const p=store.profile||{tests:[]};
+ Object.assign(p,{kind:"profile",sex:ans.sex,days:+ans.days,pain:+ans.pain,bells:ans.bells.slice(),level});
+ p.tests=(p.tests||[]).concat({date:today(),level,score:Math.round(sc*100)/100,push:+ans.push,plank:+ans.plank,squat:+ans.squat});
+ store.profile=p;store.weights={};ans={};lsSave();
+ if(col){col.doc("profile").set(p).catch(()=>{});col.doc("settings").set({kind:"settings",weights:{}}).catch(()=>{})}
+ draft=null;location.hash="#profil";render();toast("Deine Stufe: "+LV[level]);
+}
+function vProfil(){
+ const p=store.profile;if(!p)return vTest();
+ const sx=p.sex==="w"?"w":"m",T=p.tests||[];
+ return `<h2>Deine Stufe: ${LV[p.level]}</h2>
+ <div class="lv">${LV.map((l,i)=>`<span class="${i===p.level?"on":""}">${l}</span>`).join("")}</div>
+ ${p.pain?`<p class="tip"><b>Du hast Schmerzen angegeben.</b> Sprich vorher mit einem Arzt oder Physiotherapeuten. Starte leicht und hör sofort auf, wenn es weh tut.</p>`:""}
+ <p>Plan: <b>${p.days} Tage pro Woche</b>, immer abwechselnd Training A und B, mit mindestens einem Ruhetag dazwischen${p.days===2?" (z. B. Mo + Do)":p.days===3?" (z. B. Mo, Mi, Fr)":" (z. B. Mo, Di, Do, Fr)"}.
+ ${p.level===0?" Als Anfänger machst du 1 Satz weniger.":p.level===2?" Als Profi machst du 1 Satz mehr.":""}</p>
+ <h3 style="font-size:26px;margin-top:18px">Kettlebell-Gewichte nach Stufe (${sx==="w"?"Frauen":"Männer"})</h3>
+ <div class="scroll"><table><thead><tr><th>Übungen</th>${LV.map((l,i)=>`<th class="${i===p.level?"on":""}">${l}</th>`).join("")}</tr></thead><tbody>
+ ${["h","m","l"].map(g=>`<tr><td>${GN[g]}</td>${REC[sx][g].map((kg,i)=>`<td class="${i===p.level?"on":""}">${kg} kg</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+ <p class="small">Richtwerte. Wenn du alle Sätze sauber schaffst, gehst du hoch. Wenn die Technik leidet, nimm leichter. ${(p.bells||[]).length?"Deine Kettlebells: "+p.bells.join(", ")+" kg. Die App wählt die passende.":""}</p>
+ <h3 style="font-size:26px;margin-top:18px">Deine Tests</h3>
+ <div class="bars">${T.map(t=>`<div class="br"><span>${fmtD(t.date).slice(0,6)}</span><div style="width:${Math.max(4,t.score/3*100)}%"></div><span>${LV[t.level]}</span></div>`).join("")}</div>
+ <p class="small">Mach den Test alle 6–8 Wochen neu, dann siehst du deinen Fortschritt.</p>
+ <div class="save"><a class="vid" href="#test">Test wiederholen</a></div>
+ ${EMBED?`<h3 style="font-size:26px;margin-top:18px">Backup deiner Daten</h3>
+ <p class="small">Deine Trainings sind auf diesem Gerät gespeichert. Mach ab und zu ein Backup. Damit kannst du sie auch auf ein anderes Gerät übertragen.</p>
+ <div class="save"><button id="exp">Backup speichern</button><label class="vid" style="cursor:pointer">Backup laden<input type="file" id="imp" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0"></label></div>`:""}`;
+}
+
+
+const main=document.getElementById("main");
+let view="training",delArm=null;
+function render(){
+ const h=location.hash.slice(1);view=["verlauf","uebungen","profil","test"].includes(h)?h:"training";
+ if(!store.profile&&view==="training")view="test";
+ document.querySelectorAll("nav a").forEach(a=>a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+(view==="test"?"profil":view)));
+ main.innerHTML=view==="verlauf"?vVerlauf():view==="uebungen"?vUebungen():view==="profil"?vProfil():view==="test"?vTest():vTraining();
+ document.getElementById("kgtxt").textContent=kgOf("swing");
+}
+addEventListener("hashchange",render);
+
+function toast(t){const m=document.getElementById("msg");m.textContent=t;m.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display="none",2200)}
+
+main.addEventListener("click",ev=>{
+ const b=ev.target.closest("button");if(!b)return;
+ if(b.dataset.yt){const box=b.closest(".ex").querySelector(".yt");const on=box.dataset.v===b.dataset.yt;box.innerHTML=on?"":`<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.yt}?rel=0&playsinline=1" title="Erklärvideo" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe><a class="small" href="https://www.youtube.com/watch?v=${b.dataset.yt}" target="_blank" rel="noopener">Geht nicht? Auf YouTube öffnen</a>`;box.dataset.v=on?"":b.dataset.yt;return}
+ if(b.id==="exp"){exportData();return}
+ if(b.dataset.q){ans[b.dataset.q]=b.dataset.v;b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));return}
+ if(b.dataset.bell){const v=+b.dataset.bell,i=ans.bells.indexOf(v);i<0?ans.bells.push(v):ans.bells.splice(i,1);b.setAttribute("aria-pressed",i<0);return}
+ if(b.id==="tdone"){evalTest();return}
+ if(b.dataset.plan){plan=b.dataset.plan;newDraft();render();return}
+ if(b.dataset.kg){const e=draft.ex[b.dataset.kg];e.kg=Math.max(0,(+e.kg||0)+ +b.dataset.d);b.parentNode.querySelector("input").value=e.kg;return}
+ if(b.dataset.ok){const [i,j]=b.dataset.ok.split("_");const s=draft.ex[i].sets[j];s.ok=!s.ok;b.setAttribute("aria-pressed",s.ok);
+  document.getElementById("ex"+i).classList.toggle("fin",draft.ex[i].sets.every(x=>x.ok));if(s.ok)startClock(90);return}
+ if(b.dataset.tm){startClock(+b.dataset.tm,"Übung");return}
+ if(b.id==="reset"){newDraft();render();return}
+ if(b.id==="save"){saveSession();return}
+ if(b.dataset.del){const id=b.dataset.del;if(delArm!==id){delArm=id;b.textContent="Wirklich löschen?";b.classList.add("pri");return}
+  delArm=null;store.sessions=store.sessions.filter(s=>s.id!==id);lsSave();if(col)col.doc(id).delete().catch(()=>{});render();return}
+});
+function exportData(){const blob=new Blob([JSON.stringify(store,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="kettlebell-backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove();toast("Backup gespeichert")}
+main.addEventListener("change",ev=>{if(ev.target.id!=="imp")return;const f=ev.target.files[0];if(!f)return;f.text().then(t=>{const x=JSON.parse(t);if(!Array.isArray(x.sessions))throw 0;
+ const ids=new Set(store.sessions.map(s=>s.id));x.sessions.forEach(s=>{if(!ids.has(s.id))store.sessions.push(s)});
+ if(x.profile&&!store.profile)store.profile=x.profile;store.weights=Object.assign({},x.weights||{},store.weights);lsSave();
+ if(col){store.sessions.forEach(s=>col.doc(s.id).set(s).catch(()=>{}));if(store.profile)col.doc("profile").set(store.profile).catch(()=>{})}
+ draft=null;render();toast("Backup geladen: "+x.sessions.length+" Trainings")}).catch(()=>toast("Datei passt nicht"))});
+main.addEventListener("input",ev=>{
+ const t=ev.target;if(!draft||view!=="training")return;
+ if(t.dataset.kgi)draft.ex[t.dataset.kgi].kg=+t.value||0;
+ if(t.dataset.sv){const [i,j]=t.dataset.sv.split("_");draft.ex[i].sets[j].v=+t.value||0}
+ if(t.id==="note")draft.note=t.value;
+ if(t.id==="dt")draft.date=t.value||today();
+});
+
+function saveSession(){
+ if(!draft.ex.some(e=>e.sets.some(s=>s.ok))){toast("Hake mindestens einen Satz ab ✓");return}
+ const ts=new Date().toISOString();
+ const s={id:"s"+Date.now(),kind:"session",plan:draft.plan,date:draft.date,ts,note:draft.note,ex:draft.ex.map(e=>({id:e.id,kg:+e.kg||0,sets:e.sets.map(x=>({v:+x.v||0,ok:!!x.ok}))}))};
+ store.sessions.push(s);
+ s.ex.forEach(e=>store.weights[e.id]=e.kg);
+ lsSave();
+ if(col){col.doc(s.id).set(s).catch(()=>toast("Online-Speichern fehlgeschlagen, lokal gesichert"));col.doc("settings").set({kind:"settings",weights:store.weights}).catch(()=>{})}
+ plan=nextPlan();newDraft();toast("Gespeichert. Stark! 💪");location.hash="#verlauf";render();
+}
+
+/* timer */
+let end=0,tick=null,ctx=null;
+const clock=document.getElementById("clock"),lbl=document.querySelector("#bar .lbl");
+function beep(){try{ctx=ctx||new AudioContext();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;o.connect(g);g.connect(ctx.destination);g.gain.value=.2;o.start();o.stop(ctx.currentTime+.4)}catch(e){}}
+function show(sec){clock.textContent=Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")}
+function startClock(sec,label){try{ctx=ctx||new AudioContext();ctx.resume()}catch(e){}lbl.textContent=label||"Pause";end=Date.now()+sec*1000;clock.classList.add("run");clearInterval(tick);
+ tick=setInterval(()=>{const r=Math.max(0,Math.ceil((end-Date.now())/1000));show(r);if(!r){clearInterval(tick);clock.classList.remove("run");beep();try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}}},250);show(sec)}
+document.getElementById("b60").onclick=()=>startClock(60);
+document.getElementById("b90").onclick=()=>startClock(90);
+document.getElementById("bstop").onclick=()=>{clearInterval(tick);clock.classList.remove("run");show(90);lbl.textContent="Pause"};
+
+/* music: built-in beat or own file */
+let mus=null,own=null,ownUrl=null;
+const mb=document.getElementById("mus"),mf=document.getElementById("mfile");
+function beat(){
+ const A=ctx=ctx||new AudioContext();A.resume();
+ const out=A.createGain();out.gain.value=.5;out.connect(A.destination);
+ const bpm=128,sp=60/bpm/4,bass=[45,45,45,48,43,43,41,43];let step=0,t=A.currentTime+.1;
+ const noise=A.createBuffer(1,A.sampleRate*.2,A.sampleRate);{const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ const env=(node,g,a,d,at)=>{g.gain.setValueAtTime(0.0001,at);g.gain.exponentialRampToValueAtTime(a,at+.005);g.gain.exponentialRampToValueAtTime(0.0001,at+d)};
+ function kick(at){const o=A.createOscillator(),g=A.createGain();o.frequency.setValueAtTime(150,at);o.frequency.exponentialRampToValueAtTime(45,at+.15);env(o,g,1,.3,at);o.connect(g);g.connect(out);o.start(at);o.stop(at+.35)}
+ function hat(at,v){const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=noise;f.type="highpass";f.frequency.value=7000;env(s,g,v,.05,at);s.connect(f);f.connect(g);g.connect(out);s.start(at);s.stop(at+.1)}
+ function clap(at){const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=noise;f.type="bandpass";f.frequency.value=1500;env(s,g,.6,.15,at);s.connect(f);f.connect(g);g.connect(out);s.start(at);s.stop(at+.2)}
+ function bs(at,n){const o=A.createOscillator(),f=A.createBiquadFilter(),g=A.createGain();o.type="sawtooth";o.frequency.value=440*2**((n-69)/12);f.type="lowpass";f.frequency.value=600;env(o,g,.35,sp*1.6,at);o.connect(f);f.connect(g);g.connect(out);o.start(at);o.stop(at+sp*2)}
+ const iv=setInterval(()=>{while(t<A.currentTime+.2){const b=step%16,bar=Math.floor(step/16)%8;
+  if(b%4===0)kick(t);if(b%4===2)hat(t,.35);else if(b%2===1)hat(t,.12);if(b===4||b===12)clap(t);if(b%2===0&&b!==0&&b!==8)bs(t,bass[bar]);
+  t+=sp;step++}},50);
+ return{stop(){clearInterval(iv);out.gain.setTargetAtTime(0,A.currentTime,.05);setTimeout(()=>out.disconnect(),400)}};
+}
+function musStop(){if(mus){mus.stop();mus=null}if(own){own.pause()}mb.setAttribute("aria-pressed","false");mb.textContent="♫ Musik"}
+mb.onclick=()=>{if(mus||(own&&!own.paused)){musStop();return}
+ try{if(own){own.play()}else{mus=beat()}mb.setAttribute("aria-pressed","true");mb.textContent="■ Musik aus"}catch(e){toast("Musik geht hier leider nicht")}};
+mf.onchange=()=>{const f=mf.files[0];if(!f)return;musStop();if(ownUrl)URL.revokeObjectURL(ownUrl);ownUrl=URL.createObjectURL(f);own=new Audio(ownUrl);own.loop=true;
+ own.play().then(()=>{mb.setAttribute("aria-pressed","true");mb.textContent="■ Musik aus";toast("Spielt: "+f.name)}).catch(()=>toast("Datei kann nicht abgespielt werden"))};
+
+render();
+
+/* cloud storage */
+(async()=>{
+ const fail=()=>{st.textContent="Gespeichert nur auf diesem Gerät"};
+ if(!window.claude){fail();return}
+ const to=setTimeout(fail,10000);
+ try{
+  db=await window.claude?.use("db");const user=await window.claude?.use("user");
+  if(!db||!user){clearTimeout(to);fail();return}
+  const uid=await user.id();if(!uid){clearTimeout(to);fail();return}
+  const c=db.collection("data/users/"+uid);
+  c.onSnapshot(snap=>{
+   clearTimeout(to);
+   const remote=[];let w=null,pr=null;
+   snap.docs.forEach(d=>{const x={...d.data()};if(x.kind==="session")remote.push(x);if(x.kind==="settings")w=x.weights;if(x.kind==="profile")pr=x});
+   const ids=new Set(remote.map(r=>r.id));remote.forEach(r=>r._s=1);
+   const localOnly=store.sessions.filter(s=>!ids.has(s.id)&&!s._s);
+   if(!snap.metadata?.fromCache){localOnly.forEach(s=>c.doc(s.id).set(s).catch(()=>{}))}
+   store.sessions=remote.concat(localOnly);
+   if(w)store.weights=Object.assign({},w,store.weights);
+   if(pr)store.profile=pr;else if(store.profile&&!snap.metadata?.fromCache)c.doc("profile").set(store.profile).catch(()=>{});
+   col=c;lsSave();
+   st.textContent="Online gespeichert · auf Handy und PC gleich";
+   const f=document.activeElement;if(view!=="test"&&(view!=="training"||!f||!main.contains(f)))render();
+  },()=>{clearTimeout(to);fail()});
+ }catch(e){clearTimeout(to);fail()}
+})();
+}
+</script>
+</body>
+</html>
