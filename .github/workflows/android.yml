@@ -30,6 +30,23 @@ jobs:
         run: |
           mkdir -p www
           cp ../index.html ../manifest.json ../icon.svg ../icon.png www/
+      - name: Freie Übungsvideos laden (Wikimedia Commons, CC BY-SA 4.0)
+        run: |
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          mkdir -p www/videos
+          while IFS='|' read -r id file; do
+            url="https://commons.wikimedia.org/wiki/Special:FilePath/$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1].replace(" ","_")))' "$file")"
+            curl -sSfL -A "KettlebellAppBuild/1.0 (personal fitness app build)" "$url" -o /tmp/src.webm
+            ffmpeg -loglevel error -y -i /tmp/src.webm -an -vf "scale=-2:480" -c:v libx264 -pix_fmt yuv420p -crf 28 -preset veryfast -movflags +faststart "www/videos/$id.mp4"
+          done <<'LIST'
+          swing|Kettlebell Swings AKA Conventional Swings.webm
+          goblet|Kettlebell Goblet Squat.webm
+          row|Kettlebell Bent-over Dead Rows (side view).webm
+          press|Kettlebell Clean and Press.webm
+          floor|Kettlebell Chest Press.webm
+          carry|Kettlebell Farmer Walks.webm
+          LIST
+          ls -la www/videos
       - name: Android-Projekt erzeugen
         run: |
           npx cap add android

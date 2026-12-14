@@ -88,7 +88,9 @@ h2{font-size:32px;margin:4px 0 12px}
 .exg{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:12px;align-items:center;margin:4px 0 12px}
 .fig{width:100%;height:auto;background:var(--bg);border-radius:12px}
 .fig polyline{fill:none;stroke:var(--ink);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
-.fig .hd{fill:var(--ink)}.fig .kb{fill:var(--red)}.fig .gr{stroke:var(--line);stroke-width:3}
+.fig .hd{fill:var(--ink)}.fig .kb{fill:var(--red)}.fig .hdl{fill:none;stroke:var(--red);stroke-width:4}.fig polyline.far{stroke:var(--mute);opacity:.55}.fig .sh{fill:var(--ink);opacity:.12}.fig .gr{stroke:var(--line);stroke-width:3}
+ .yt video{width:100%;max-height:60vh;border-radius:12px;margin-top:10px;background:#000}
+.ov{background:var(--red)!important;color:#fff!important}
  .yt iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin-top:10px;background:#000}
 .yt a{display:inline-block;margin-top:4px}
 .vid{border:0;cursor:pointer;font-size:16px}
@@ -149,8 +151,10 @@ const PLANS={
 };
 const SIDE=["","je Seite","je Richtung"];
 const EMBED=/github\.io$/.test(location.hostname)||location.protocol==="file:"||!!window.Capacitor;
+const OV={swing:"Kettlebell Swings AKA Conventional Swings.webm",goblet:"Kettlebell Goblet Squat.webm",row:"Kettlebell Bent-over Dead Rows (side view).webm",press:"Kettlebell Clean and Press.webm",floor:"Kettlebell Chest Press.webm",carry:"Kettlebell Farmer Walks.webm"};
+const ovSrc=id=>window.Capacitor?"videos/"+id+".mp4":"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(OV[id]);
 function vids(id){const x=EX[id],y=x.yt||[];
- return `<div class="row">${y.map((v,i)=>EMBED?`<button class="vid" data-yt="${v}">▶ ${i?"Zweites Video":"Video ansehen"}</button>`:`<a class="vid" href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener">▶ ${i?"Zweites Video":"Video ansehen"}</a>`).join("")}</div><div class="yt"></div>`}
+ return `<div class="row">${OV[id]?`<button class="vid ov" data-ov="${id}">▶ Video${window.Capacitor?" (offline)":""}</button>`:""}${y.map((v,i)=>EMBED?`<button class="vid" data-yt="${v}">▶ ${i?"Zweites Video":"Video ansehen"}</button>`:`<a class="vid" href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener">▶ ${i?"Zweites Video":"Video ansehen"}</a>`).join("")}</div><div class="yt"></div>`}
 const GRP={swing:"h",goblet:"h",dl:"h",carry:"h",row:"m",press:"m",lunge:"m",floor:"m",halo:"l",plank:"l",tgu:"l"};
 const GN={h:"Swing, Kreuzheben, Squat, Tragen",m:"Rudern, Press, Ausfallschritt, Drücken",l:"Halo, Plank, Türkisches Aufstehen"};
 const REC={m:{h:[16,24,32],m:[12,16,24],l:[8,12,16]},w:{h:[12,16,24],m:[8,12,16],l:[6,8,12]}};
@@ -180,11 +184,14 @@ const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function fig(id){
  let fr=FIG[id];if(!fr)return"";fr=fr.length===2?[fr[0],fr[1],fr[0]]:[...fr,...fr.slice(0,-1).reverse()];
  const P=(f,ix)=>ix.map(i=>f[i]+","+f[i+1]).join(" ");
- const dur=(RM?3:1)*(fr.length-1)*(id==="tgu"?1.4:0.9)+"s";
+ const dur=(RM?3:1)*(fr.length-1)*(id==="tgu"?1.6:1.1)+"s";
  const an=(attr,fn)=>`<animate attributeName="${attr}" dur="${dur}" repeatCount="indefinite" calcMode="spline" keySplines="${fr.slice(1).map(()=>".45 0 .55 1").join(";")}" values="${fr.map(fn).join(";")}"/>`;
  const pl=ix=>`<polyline points="${P(fr[0],ix)}">${an("points",f=>P(f,ix))}</polyline>`;
  const c=(i,r,cls)=>`<circle class="${cls}" r="${r}" cx="${fr[0][i]}" cy="${fr[0][i+1]}">${an("cx",f=>f[i])}${an("cy",f=>f[i+1])}</circle>`;
- return `<svg class="fig" viewBox="20 -20 170 215" role="img" aria-label="Animierte Figur zeigt ${EX[id].n}"><line x1="0" y1="191" x2="200" y2="191" class="gr"/>${pl([8,14,16])}${pl([8,10,12])}${pl([2,8])}${pl([2,4,6])}${c(0,11,"hd")}${c(18,8,"kb")}</svg>`;
+ const far=ix=>`<polyline class="far" points="${P(fr[0],ix)}">${an("points",f=>P(f,ix).split(" ").map(q=>{const [a,b]=q.split(",");return (+a+5)+","+(+b-2)}).join(" "))}</polyline>`;
+ const bell=`<g><animateTransform attributeName="transform" type="translate" dur="${dur}" repeatCount="indefinite" calcMode="spline" keySplines="${fr.slice(1).map(()=>".45 0 .55 1").join(";")}" values="${fr.map(f=>f[18]+","+f[19]).join(";")}"/><path class="hdl" d="M-6,-5 C-7,-16 7,-16 6,-5"/><circle class="kb" r="9" cy="2"/></g>`;
+ const sh=`<ellipse class="sh" cy="192" rx="34" ry="4" cx="${fr[0][8]}">${an("cx",f=>f[8])}</ellipse>`;
+ return `<svg class="fig" viewBox="20 -20 170 215" role="img" aria-label="Animierte Figur zeigt ${EX[id].n}"><line x1="0" y1="191" x2="200" y2="191" class="gr"/>${sh}${far([2,4,6])}${pl([8,14,16])}${pl([8,10,12])}${pl([2,8])}${pl([2,4,6])}${c(0,11,"hd")}${bell}</svg>`;
 }
 
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -313,6 +320,9 @@ function toast(t){const m=document.getElementById("msg");m.textContent=t;m.style
 
 main.addEventListener("click",ev=>{
  const b=ev.target.closest("button");if(!b)return;
+ if(b.dataset.ov){const box=b.closest(".ex").querySelector(".yt");const id=b.dataset.ov,on=box.dataset.v==="ov"+id;
+  box.innerHTML=on?"":`<video src="${ovSrc(id)}" autoplay muted loop playsinline controls></video><div class="small">Video: Taco Fleur (Cavemantraining), <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(OV[id].replace(/ /g,"_"))}" target="_blank" rel="noopener">Wikimedia Commons</a>, Lizenz CC BY-SA 4.0. Für die App verkleinert und ohne Ton.</div>`;box.dataset.v=on?"":"ov"+id;
+  const v=box.querySelector("video");if(v)v.onerror=()=>{box.innerHTML='<p class="small">Video lädt nicht (kein Internet?). Schau dir die Figur an.</p>'};return}
  if(b.dataset.yt&&!navigator.onLine){toast("Kein Internet: Videos gehen gerade nicht. Schau dir die Figur an.");return}
  if(b.dataset.yt){const box=b.closest(".ex").querySelector(".yt");const on=box.dataset.v===b.dataset.yt;box.innerHTML=on?"":`<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.yt}?rel=0&playsinline=1" title="Erklärvideo" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe><a class="small" href="https://www.youtube.com/watch?v=${b.dataset.yt}" target="_blank" rel="noopener">Geht nicht? Auf YouTube öffnen</a>`;box.dataset.v=on?"":b.dataset.yt;return}
  if(b.id==="exp"){exportData();return}
