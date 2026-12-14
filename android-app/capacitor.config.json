@@ -3,7 +3,7 @@
   "appName": "Kettlebell",
   "webDir": "www",
   "server": {
-    "url": "https://rdrechsler-cyber.github.io/kettlebell-app/",
+    "hostname": "rdrechsler-cyber.github.io",
     "androidScheme": "https"
   },
   "android": {

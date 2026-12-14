@@ -148,7 +148,7 @@ const PLANS={
  B:{n:"Training B",d:"Kreuzheben · Press · Ausfallschritt · Drücken · Tragen",ex:["dl","press","lunge","floor","carry","tgu"]}
 };
 const SIDE=["","je Seite","je Richtung"];
-const EMBED=/github\.io$/.test(location.hostname)||location.protocol==="file:";
+const EMBED=/github\.io$/.test(location.hostname)||location.protocol==="file:"||!!window.Capacitor;
 function vids(id){const x=EX[id],y=x.yt||[];
  return `<div class="row">${y.map((v,i)=>EMBED?`<button class="vid" data-yt="${v}">▶ ${i?"Zweites Video":"Video ansehen"}</button>`:`<a class="vid" href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener">▶ ${i?"Zweites Video":"Video ansehen"}</a>`).join("")}</div><div class="yt"></div>`}
 const GRP={swing:"h",goblet:"h",dl:"h",carry:"h",row:"m",press:"m",lunge:"m",floor:"m",halo:"l",plank:"l",tgu:"l"};
@@ -293,7 +293,8 @@ function vProfil(){
  <div class="save"><a class="vid" href="#test">Test wiederholen</a></div>
  ${EMBED?`<h3 style="font-size:26px;margin-top:18px">Backup deiner Daten</h3>
  <p class="small">Deine Trainings sind auf diesem Gerät gespeichert. Mach ab und zu ein Backup. Damit kannst du sie auch auf ein anderes Gerät übertragen.</p>
- <div class="save"><button id="exp">Backup speichern</button><label class="vid" style="cursor:pointer">Backup laden<input type="file" id="imp" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0"></label></div>`:""}`;
+ <div class="save"><button id="exp">Backup speichern</button><label class="vid" style="cursor:pointer">Backup laden<input type="file" id="imp" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0"></label></div>
+ <details><summary>Backup als Text einfügen</summary><textarea id="imptxt" placeholder="Backup-Text hier einfügen"></textarea><button id="impgo">Backup laden</button></details>`:""}`;
 }
 
 
@@ -312,8 +313,10 @@ function toast(t){const m=document.getElementById("msg");m.textContent=t;m.style
 
 main.addEventListener("click",ev=>{
  const b=ev.target.closest("button");if(!b)return;
+ if(b.dataset.yt&&!navigator.onLine){toast("Kein Internet: Videos gehen gerade nicht. Schau dir die Figur an.");return}
  if(b.dataset.yt){const box=b.closest(".ex").querySelector(".yt");const on=box.dataset.v===b.dataset.yt;box.innerHTML=on?"":`<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.yt}?rel=0&playsinline=1" title="Erklärvideo" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe><a class="small" href="https://www.youtube.com/watch?v=${b.dataset.yt}" target="_blank" rel="noopener">Geht nicht? Auf YouTube öffnen</a>`;box.dataset.v=on?"":b.dataset.yt;return}
  if(b.id==="exp"){exportData();return}
+ if(b.id==="impgo"){importText(document.getElementById("imptxt").value);return}
  if(b.dataset.q){ans[b.dataset.q]=b.dataset.v;b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));return}
  if(b.dataset.bell){const v=+b.dataset.bell,i=ans.bells.indexOf(v);i<0?ans.bells.push(v):ans.bells.splice(i,1);b.setAttribute("aria-pressed",i<0);return}
  if(b.id==="tdone"){evalTest();return}
@@ -327,12 +330,14 @@ main.addEventListener("click",ev=>{
  if(b.dataset.del){const id=b.dataset.del;if(delArm!==id){delArm=id;b.textContent="Wirklich löschen?";b.classList.add("pri");return}
   delArm=null;store.sessions=store.sessions.filter(s=>s.id!==id);lsSave();if(col)col.doc(id).delete().catch(()=>{});render();return}
 });
-function exportData(){const blob=new Blob([JSON.stringify(store,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="kettlebell-backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove();toast("Backup gespeichert")}
-main.addEventListener("change",ev=>{if(ev.target.id!=="imp")return;const f=ev.target.files[0];if(!f)return;f.text().then(t=>{const x=JSON.parse(t);if(!Array.isArray(x.sessions))throw 0;
+function exportData(){if(window.Capacitor){const t=JSON.stringify(store);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Backup kopiert. Füge es z. B. in eine Notiz oder Mail an dich ein.")).catch(()=>toast("Kopieren ging nicht"));return}
+const blob=new Blob([JSON.stringify(store,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="kettlebell-backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove();toast("Backup gespeichert")}
+main.addEventListener("change",ev=>{if(ev.target.id!=="imp")return;const f=ev.target.files[0];if(!f)return;f.text().then(importText)});
+function importText(t){Promise.resolve(t).then(t=>{const x=JSON.parse(t);if(!Array.isArray(x.sessions))throw 0;
  const ids=new Set(store.sessions.map(s=>s.id));x.sessions.forEach(s=>{if(!ids.has(s.id))store.sessions.push(s)});
  if(x.profile&&!store.profile)store.profile=x.profile;store.weights=Object.assign({},x.weights||{},store.weights);lsSave();
  if(col){store.sessions.forEach(s=>col.doc(s.id).set(s).catch(()=>{}));if(store.profile)col.doc("profile").set(store.profile).catch(()=>{})}
- draft=null;render();toast("Backup geladen: "+x.sessions.length+" Trainings")}).catch(()=>toast("Datei passt nicht"))});
+ draft=null;render();toast("Backup geladen: "+x.sessions.length+" Trainings")}).catch(()=>toast("Backup passt nicht"))}
 main.addEventListener("input",ev=>{
  const t=ev.target;if(!draft||view!=="training")return;
  if(t.dataset.kgi)draft.ex[t.dataset.kgi].kg=+t.value||0;
@@ -387,6 +392,7 @@ mb.onclick=()=>{if(mus||(own&&!own.paused)){musStop();return}
 mf.onchange=()=>{const f=mf.files[0];if(!f)return;musStop();if(ownUrl)URL.revokeObjectURL(ownUrl);ownUrl=URL.createObjectURL(f);own=new Audio(ownUrl);own.loop=true;
  own.play().then(()=>{mb.setAttribute("aria-pressed","true");mb.textContent="■ Musik aus";toast("Spielt: "+f.name)}).catch(()=>toast("Datei kann nicht abgespielt werden"))};
 
+if(!window.Capacitor&&"serviceWorker" in navigator&&/github\.io$/.test(location.hostname)){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 render();
 
 /* cloud storage */

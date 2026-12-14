@@ -3,7 +3,7 @@ name: Android APK
 on:
   push:
     branches: [main]
-    paths: ["android-app/**", ".github/workflows/android.yml"]
+    paths: ["android-app/**", ".github/workflows/android.yml", "index.html", "icon.png", "icon.svg"]
   workflow_dispatch:
 
 permissions:
@@ -26,6 +26,10 @@ jobs:
           java-version: 21
       - name: Capacitor installieren
         run: npm install
+      - name: App-Dateien einpacken
+        run: |
+          mkdir -p www
+          cp ../index.html ../manifest.json ../icon.svg ../icon.png www/
       - name: Android-Projekt erzeugen
         run: |
           npx cap add android
